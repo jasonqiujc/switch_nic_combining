@@ -1,0 +1,141 @@
+{
+  "config_version": "3.12",
+  "connections": [
+    {
+      "name": "设备1",
+      "profile": "QM9790",
+      "host": "192.168.6.204",
+      "username": "dell",
+      "active": true,
+      "remember_password": true,
+      "switch_breakout": 2,
+      "password": "",
+      "sudo_password": ""
+    },
+    {
+      "name": "设备2",
+      "profile": "NV5600",
+      "host": "192.168.6.122",
+      "username": "root",
+      "active": false,
+      "remember_password": true,
+      "switch_breakout": 2,
+      "password": "",
+      "sudo_password": ""
+    },
+    {
+      "name": "设备3",
+      "profile": "QM9790",
+      "host": "192.168.6.204",
+      "username": "dell",
+      "active": false,
+      "remember_password": true,
+      "switch_breakout": 2,
+      "password": "",
+      "sudo_password": ""
+    }
+  ],
+  "device_history": [],
+  "paths": {
+    "logs": "",
+    "excel": ""
+  },
+  "autosave": {
+    "realtime_excel": false,
+    "operation_log": false
+  },
+  "standards": {
+    "temperature": {"enabled": true, "min": 10.0, "max": 85.0},
+    "voltage": {"enabled": true, "min": 3100.0, "max": 3500.0},
+    "raw_ber": {"enabled": true, "max": "1E-8"},
+    "ber_per_lane": {"enabled": true, "max": "1E-8"},
+    "fec_margin": {"enabled": true, "bin7_min": 4, "bin15_min": 8}
+  },
+  "shortcuts": [
+    {"name": "快捷功能1", "role": "switch", "command": "mlxlink -d lid-2 -p {device}"},
+    {"name": "快捷功能2", "role": "nic", "command": "mlxlink -d {device}"},
+    {"name": "快捷功能3", "role": "system", "command": "iblinkinfo"}
+  ],
+  "profiles": {
+    "QM9790": {
+      "host": "192.168.6.204",
+      "username": "dell",
+      "switch_port_style": "qm9790",
+      "switch_port_count": 32,
+      "nic_count": 21,
+      "commands": {
+        "switch": {
+          "fec": "mlxlink -d lid-2 -c -m -p {device} --rx_fec_histogram --show_histogram -e",
+          "clear_counters": "mlxlink -d lid-2 -p {device} --pc",
+          "ber": "mlxlink -d lid-2 -p {device} -m -c",
+          "status": "mlxlink -d lid-2 -p {device}",
+          "enter_test": "mlxlink -d lid-2 -p {device} -c --tx_rate NDR --rx_rate NDR --test_mode EN",
+          "tuning": "mlxlink -d lid-2 -p {device} -c --test_mode TU",
+          "exit_test": "mlxlink -d lid-2 -p {device} --test_mode DS"
+        },
+        "nic": {
+          "fec": "mlxlink -d {device} -c -m --rx_fec_histogram --show_histogram -e",
+          "clear_counters": "mlxlink -d {device} --pc",
+          "ber": "mlxlink -d {device} -m -c",
+          "status": "mlxlink -d {device}",
+          "enter_test": "mlxlink -d {device} -c --tx_rate NDR --rx_rate NDR --test_mode EN",
+          "tuning": "mlxlink -d {device} -c --test_mode TU",
+          "exit_test": "mlxlink -d {device} --test_mode DS"
+        },
+        "system": {
+          "temperature": "mget_temp -d lid-2",
+          "nic_fec": "mlxlink -d {device} -c -m --rx_fec_histogram --show_histogram -e",
+          "aggregate": "mlxconfig -d lid-2 set SPLIT_MODE=0",
+          "split": "mlxconfig -d lid-2 set SPLIT_MODE=1",
+          "split_status": "mlxconfig -d lid-2 query",
+          "connection_status": "iblinkinfo"
+        },
+        "service": {
+          "start_opensmd": "sudo service opensmd start",
+          "start_mst": "sudo mst start",
+          "service_status": "sudo sh -c 'rc=0; echo [opensmd]; (systemctl is-active opensmd 2>/dev/null || service opensmd status) || rc=1; echo [MST]; mst status || rc=1; exit $rc'"
+        }
+      }
+    },
+    "NV5600": {
+      "host": "192.168.6.122",
+      "username": "root",
+      "switch_port_style": "nv5600",
+      "switch_port_count": 64,
+      "nic_count": 5,
+      "commands": {
+        "switch": {
+          "fec": "sudo mlxlink -d 01:00.0 -c -m -p {device} --rx_fec_histogram --show_histogram -e",
+          "clear_counters": "sudo mlxlink -d 01:00.0 -p {device} --pc",
+          "ber": "sudo mlxlink -d 01:00.0 -p {device} -m -c",
+          "status": "sudo mlxlink -d 01:00.0 -p {device}",
+          "enter_test": "sudo mlxlink -d 01:00.0 -p {device} -c --tx_rate NDR --rx_rate NDR --test_mode EN",
+          "tuning": "sudo mlxlink -d 01:00.0 -p {device} -c --test_mode TU",
+          "exit_test": "sudo mlxlink -d 01:00.0 -p {device} --test_mode DS"
+        },
+        "nic": {
+          "fec": "sudo mlxlink -d {device} -c -m --rx_fec_histogram --show_histogram -e",
+          "clear_counters": "sudo mlxlink -d {device} --pc",
+          "ber": "sudo mlxlink -d {device} -m -c",
+          "status": "sudo mlxlink -d {device}",
+          "enter_test": "sudo mlxlink -d {device} -c --tx_rate NDR --rx_rate NDR --test_mode EN",
+          "tuning": "sudo mlxlink -d {device} -c --test_mode TU",
+          "exit_test": "sudo mlxlink -d {device} --test_mode DS"
+        },
+        "system": {
+          "temperature": "sudo mget_temp -d 01:00.0",
+          "nic_fec": "sudo mlxlink -d {device} -c -m --rx_fec_histogram --show_histogram -e",
+          "aggregate": "sudo mlxconfig -d 01:00.0 set SPLIT_MODE=0",
+          "split": "sudo mlxconfig -d 01:00.0 set SPLIT_MODE=1",
+          "split_status": "sudo mlxconfig -d 01:00.0 query",
+          "connection_status": "iblinkinfo"
+        },
+        "service": {
+          "start_opensmd": "sudo service opensmd start",
+          "start_mst": "sudo mst start",
+          "service_status": "sudo sh -c 'rc=0; echo [opensmd]; (systemctl is-active opensmd 2>/dev/null || service opensmd status) || rc=1; echo [MST]; mst status || rc=1; exit $rc'"
+        }
+      }
+    }
+  }
+}

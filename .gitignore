@@ -1,0 +1,13 @@
+settings.json
+.venv*/
+build/
+dist/
+.pyinstaller-config/
+*.spec
+__pycache__/
+*.pyc
+test_reports/
+excel_reports/
+*.log
+*.xlsx
+.DS_Store
